@@ -63,7 +63,7 @@ flowchart TD
 
         NetTask -->|"Giao tiếp 1-Wire (GPIO 9)"| DHTSensor["Cảm biến DHT11 (Nhiệt độ & Độ ẩm)"]
 
-        IRTask -->|"Phát xung PWM 38kHz (GPIO 1)"| IRTransmitter["LED Phát IR (Đệm Transistor C828)"]
+        IRTask -->|"Phát xung PWM 38kHz (GPIO 1)"| IRTransmitter["4 LED Phát IR TSAL6100 (Đệm Transistor D882)"]
         IRReceiver["Mắt nhận IR VS1838B"] -->|"Đọc tín hiệu Data (GPIO 7)"| IRTask
         IRTask -->|"Đóng ngắt nguồn VCC (GPIO 8)"| IRReceiver
         IRTask <-->|"LittleFS (/profiles.json) & NVS"| FlashStorage["Lưu trữ tối đa 10 Profile x 5 Slot"]
@@ -110,8 +110,8 @@ flowchart TD
 | Tên linh kiện | Thông số kỹ thuật | Số lượng | Vai trò trong hệ thống |
 |:---|:---|:---:|:---|
 | **Mạch ESP32-C3 Super Mini Zero** | Vi xử lý RISC-V 32-bit 160MHz, 4MB Flash, Wi-Fi 2.4GHz + BLE | 1 mạch | Khối điều khiển trung tâm và xử lý mạng |
-| **LED phát hồng ngoại 940nm** | Bước sóng 940nm, góc phát rộng | 1 chiếc | Phát tín hiệu điều khiển thiết bị |
-| **Transistor NPN C828 + Trở 1kΩ** | Transistor chuyển mạch khuếch đại dòng | 1 bộ | Mạch đệm dòng lái LED phát IR đạt cự ly xa |
+| **LED phát hồng ngoại TSAL6100 5mm** | Bước sóng 940nm, công suất phát cao, góc chiếu rộng | 4 chiếc | Phát tín hiệu điều khiển thiết bị đa hướng, cự ly xa |
+| **Transistor NPN D882 + Trở đệm** | Transistor công suất trung bình khuếch đại dòng | 1 bộ | Mạch đệm dòng lái cụm 4 LED phát IR TSAL6100 |
 | **Mắt thu hồng ngoại VS1838B** | Tần số sóng mang 38kHz, tích hợp mạch lọc giải điều chế | 1 chiếc | Nhận và học tín hiệu từ remote gốc |
 | **Cảm biến nhiệt độ & độ ẩm DHT11** | Dải nhiệt 0–50°C, dải ẩm 20–90% RH | 1 chiếc | Giám sát môi trường phòng theo thời gian thực |
 | **Đèn LED RGB WS2812** | LED kỹ thuật số tích hợp sẵn trên bo mạch | 1 chiếc | Hiển thị trạng thái hoạt động và tiến độ FOTA |
@@ -121,7 +121,7 @@ flowchart TD
 
 | Tên thiết bị / Chân nối | Chân GPIO | Chế độ cấu hình | Ý nghĩa chức năng |
 |:---|:---:|:---:|:---|
-| **LED Phát Hồng Ngoại (IR TX)** | `GPIO 1` | OUTPUT (PWM 38kHz) | Xuất sóng mang điều chế 38kHz qua transistor C828 (an toàn khi boot) |
+| **LED Phát Hồng Ngoại (IR TX)** | `GPIO 1` | OUTPUT (PWM 38kHz) | Xuất sóng mang điều chế 38kHz qua transistor D882 lái 4 LED TSAL6100 (an toàn khi boot) |
 | **Mắt Nhận Hồng Ngoại (IR RX)** | `GPIO 7` | INPUT | Đọc xung tín hiệu từ remote gốc |
 | **Khóa Nguồn Mắt Nhận IR** | `GPIO 8` | OUTPUT | Bật nguồn (`HIGH`) khi học lệnh/nhận diện AC, tắt (`LOW`) để chống nhiễu |
 | **Cảm biến Môi trường DHT11** | `GPIO 9` | INPUT_PULLUP (1-Wire) | Giao tiếp lấy dữ liệu nhiệt độ và độ ẩm định kỳ 10 giây |
@@ -136,7 +136,7 @@ flowchart TD
 ### 6.3. Hình ảnh Phần Cứng Thực Tế
 
 #### Góc nhìn tổng thể mặt trên (Top-down View):
-Bao gồm vi điều khiển ESP32-C3 Super Mini Zero, cảm biến nhiệt độ & độ ẩm DHT11, mắt thu hồng ngoại VS1838B, transistor C828 lái LED phát IR và cụm 6 nút bấm vật lý:
+Bao gồm vi điều khiển ESP32-C3 Super Mini Zero, cảm biến nhiệt độ & độ ẩm DHT11, mắt thu hồng ngoại VS1838B, transistor D882 lái cụm 4 LED phát IR TSAL6100 5mm và cụm 6 nút bấm vật lý:
 
 <p align="center">
   <img src="docs/images/hardware_top_view.jpg" alt="Tổng thể phần cứng thực tế" width="550">
@@ -144,7 +144,7 @@ Bao gồm vi điều khiển ESP32-C3 Super Mini Zero, cảm biến nhiệt đ�
 
 #### Các góc nhìn chi tiết và kích thước thực tế trên tay:
 
-| Cầm trên tay thực tế (Góc nghiêng) | Cạnh LED phát hồng ngoại 940nm |
+| Cầm trên tay thực tế (Góc nghiêng) | Cạnh cụm 4 LED phát hồng ngoại TSAL6100 & nút nhấn |
 |:---:|:---:|
 | <img src="docs/images/hardware_handheld.jpg" width="360"> | <img src="docs/images/hardware_side_led.jpg" width="360"> |
 | **Cạnh cổng USB-C & Mắt thu VS1838B** | **Cạnh cảm biến môi trường DHT11** |
@@ -236,7 +236,7 @@ IOT_Smart_Remote/
 | **Mức chiếm dụng bộ nhớ RAM** | ~40 KB (~12.9% tổng dung lượng) | Bộ nhớ heap tự do luôn duy trì ổn định |
 | **Phân vùng bộ nhớ Flash** | 4MB Flash (`min_spiffs.csv`) | Gồm `app0` (1.9MB), `app1` (1.9MB), LittleFS (192KB) |
 | **Tần số sóng mang phát IR** | 38 kHz (Chu kỳ xung 50% duty cycle) | Tương thích hầu hết các thiết bị điện dân dụng |
-| **Cự ly điều khiển hồng ngoại** | 7 đến 10 mét | Góc chiếu thẳng trực diện qua mạch đệm C828 |
+| **Cự ly điều khiển hồng ngoại** | 7 đến 10 mét | Cụm 4 LED TSAL6100 5mm lái qua mạch đệm D882 |
 | **Dung lượng đệm xung RAW** | 700 mẫu thời gian xung | Thu nhận toàn vẹn khung dữ liệu điều hòa đa byte |
 | **Số lượng Profile hỗ trợ** | Tối đa 10 Profile x 5 nút lệnh | Lưu trữ bền vững trên LittleFS (`/profiles.json`) |
 | **Nguồn điện cấp hoạt động** | 5V DC (Cổng USB-C) / 3.3V System | Tích hợp IC ổn áp trên mạch Super Mini |
