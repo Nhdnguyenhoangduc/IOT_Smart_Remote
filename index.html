@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Smart IR</title>
+<style>
+  :root{
+    --bg:#f4f4f5;--card:#ffffff;--bd:#e4e4e7;--bd2:#d4d4d8;
+    --ink:#18181b;--sec:#52525b;--mu:#71717a;
+    --pri:#18181b;--pri-h:#27272a;--red:#dc2626;--ok:#16a34a;--warn:#d97706;--info:#2563eb
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{background:var(--bg);color:var(--ink);padding-bottom:32px;-webkit-font-smoothing:antialiased}
+
+  /* Header & Tabs */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
+  .hdr{max-width:460px;margin:0 auto;padding:12px 16px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .brand{font-size:16px;font-weight:700;letter-spacing:-0.02em;color:var(--ink)}
+  .hdr-r{display:flex;align-items:center;gap:8px}
+  .env-chip{font-size:12px;font-weight:500;color:var(--sec);font-variant-numeric:tabular-nums}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:#f4f4f5;border:1px solid var(--bd);color:var(--sec)}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--warn);flex:0 0 auto}
+  .badge.on .dot{background:var(--ok)}
+  .badge.on{color:var(--ink)}
+
+  .nav{max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);padding:0 12px;border-top:1px solid #f4f4f5}
+  .nav button{border:none;border-bottom:2px solid transparent;border-radius:0;padding:10px 6px;font-size:13px;font-weight:500;color:var(--mu);background:transparent;cursor:pointer;transition:color .15s,border-color .15s}
+  .nav button.active{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}
+
+  .app{max-width:460px;margin:14px auto 0;padding:0 12px}
+  .pane{display:none}.pane.active{display:block}
+  .card{background:var(--card);border-radius:12px;padding:14px;border:1px solid var(--bd);box-shadow:0 1px 2px rgba(0,0,0,.03);margin-bottom:12px}
+  .card-title{font-size:12px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+
+  /* Buttons & Form Controls */
+  button{border:none;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s,opacity .15s,transform .08s;text-align:center}
+  button:active{transform:scale(.98)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .b-pri{background:var(--pri);color:#fff;width:100%}
+  .b-pri:hover{background:var(--pri-h)}
+  .b-sec{background:#fff;color:var(--ink);border:1px solid var(--bd2);width:100%}
+  .b-sec:hover{background:#fafafa}
+  .b-red{background:var(--red);color:#fff;width:100%}
+  .b-red-out{background:#fff;color:#b91c1c;border:1px solid #fca5a5;width:100%}
+  .b-red-out:hover{background:#fef2f2}
+  .mt8{margin-top:8px}.mt10{margin-top:10px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .div{height:1px;background:var(--bd);margin:12px 0}
+
+  label{display:block;font-size:12px;font-weight:500;color:var(--sec);margin:10px 0 4px}
+  label:first-child{margin-top:0}
+  select,input{width:100%;padding:9px 10px;border:1px solid var(--bd2);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);outline:none}
+  select:focus,input:focus{border-color:var(--ink)}
+
+  /* Profile Bar */
+  .prof-bar{display:flex;align-items:center;gap:6px;margin-bottom:14px}
+  .prof-list{flex:1;display:flex;gap:6px;overflow-x:auto;padding:1px 0;scrollbar-width:none}
+  .prof-list::-webkit-scrollbar{display:none}
+  .prof-btn{flex:0 0 auto;background:#f4f4f5;color:var(--sec);border:1px solid transparent;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+  .prof-btn.active{background:var(--ink);color:#fff}
+  .ico-btn{width:32px;height:32px;padding:0;border-radius:8px;background:#fff;border:1px solid var(--bd2);color:var(--sec);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ico-btn:hover{background:#f4f4f5;color:var(--ink)}
+  .ico-btn.del:hover{color:#b91c1c;border-color:#fca5a5;background:#fef2f2}
+
+  /* Hardware Remote Handset */
+  .remote-body{max-width:310px;margin:0 auto;padding:14px 14px 16px;border-radius:22px;background:#1c1c1f;border:1px solid #2e2e33;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+  .remote-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px}
+  .r-brand{font-size:10px;letter-spacing:.12em;color:#71717a;font-weight:700}
+  .ir-eye{width:8px;height:8px;border-radius:50%;background:#3f1d24;border:1px solid #3f3f46;transition:all .12s}
+  .ir-eye.tx{background:#ef4444;box-shadow:0 0 8px #ef4444;border-color:#fca5a5}
+
+  .lcd{background:#dce3d5;color:#142216;border:1px solid #111;border-radius:8px;padding:8px 10px;margin-bottom:14px;min-height:80px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+  .lcd.off{background:#cfd4cb;color:#52525b}
+  .lcd-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;gap:6px}
+  .lcd-main{text-align:center;font-weight:700;font-size:26px;line-height:1.15;margin:3px 0;font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .lcd-main.txt{font-size:13px;font-family:system-ui,sans-serif;font-weight:600;padding:4px 0;word-break:break-word}
+  .lcd-meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;border-top:1px solid rgba(20,34,22,.16);padding-top:4px;gap:4px}
+  .lcd-badge{padding:1px 6px;border-radius:3px;background:#142216;color:#dce3d5;font-size:9px;letter-spacing:.04em}
+  .lcd.off .lcd-badge{background:#71717a;color:#f4f4f5}
+
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,auto);gap:8px}
+  .sbtn{position:relative;background:#2c2c31;border:1px solid #3f3f46;color:#f4f4f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 4px 8px;min-height:56px;border-radius:10px;box-shadow:0 2px 0 #09090b}
+  .sbtn:active{transform:translateY(1px);box-shadow:0 1px 0 #09090b}
+  .sbtn.active-btn{background:#323238;border-color:#52525b}
+  .sbtn.empty{background:#232327;border-color:#2e2e33;color:#a1a1aa}
+  .sbtn.pwr{background:#b91c1c;border-color:#dc2626;border-radius:16px}
+  .sbtn.pwr.empty{background:#7f1d1d;border-color:#991b1b;color:#fecaca}
+  .sbtn.func{background:#3f3f46;border-color:#52525b;border-radius:12px}
+  .pos-n0{grid-column:3;grid-row:1}.pos-n1{grid-column:2;grid-row:2;border-radius:12px 12px 6px 6px}
+  .pos-n2{grid-column:1;grid-row:3;border-radius:12px 6px 6px 12px}.pos-n4{grid-column:3;grid-row:3;border-radius:6px 12px 12px 6px}
+  .pos-n3{grid-column:2;grid-row:4;border-radius:6px 6px 12px 12px}.pos-func{grid-column:1;grid-row:5}
+  .pos-center{grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin:auto;border-radius:50%;background:#18181b;color:#a1a1aa;font-size:11px;font-weight:700;letter-spacing:.03em;border:1px solid #3f3f46;user-select:none;font-variant-numeric:tabular-nums}
+  .sname{font-size:12px;font-weight:600;line-height:1.15;word-break:break-word}
+  .ssub{font-size:9px;opacity:.7;font-family:ui-monospace,Consolas,monospace;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eico{position:absolute;top:4px;right:4px;color:rgba(255,255,255,.5);padding:2px;display:inline-flex;border-radius:4px}
+  .eico:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+  /* Sub-tabs (Segmented Control) */
+  .subtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#f4f4f5;padding:3px;border-radius:9px;border:1px solid var(--bd);margin-bottom:14px}
+  .subtabs button{padding:7px 4px;font-size:12px;font-weight:500;background:transparent;color:var(--sec);border-radius:7px}
+  .subtabs button.active{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .subpane{display:none}.subpane.active{display:block}
+
+  /* Status Bar & Match Box */
+  .status{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:8px;background:#fafafa;border:1px solid var(--bd);font-size:12px;color:var(--sec);line-height:1.4}
+  .sdot{width:7px;height:7px;border-radius:50%;background:var(--mu);flex:0 0 auto}
+  .status.scanning{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}.status.scanning .sdot{background:var(--info)}
+  .status.learning{background:#fffbeb;border-color:#fde68a;color:#92400e}.status.learning .sdot{background:var(--warn)}
+  .status.ok{background:#f0fdf4;border-color:#bbf7d0;color:#166534}.status.ok .sdot{background:var(--ok)}
+
+  .match{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--bd2);background:#fafafa;display:none}
+  .match-hdr{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px}
+
+  /* System Tab */
+  .stat-box{background:#fafafa;border:1px solid var(--bd);border-radius:8px;padding:10px;text-align:center}
+  .stat-lbl{font-size:11px;color:var(--mu);margin-bottom:2px}
+  .stat-val{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px;gap:8px}
+  .kv:last-child{border:none;padding-bottom:0}
+  .kv span{color:var(--mu)}.kv b{color:var(--ink);font-weight:600;text-align:right;word-break:break-all}
+
+  .sw-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .sw-lbl{font-size:13px;font-weight:600;color:var(--ink)}
+  .sw-sub{font-size:11px;color:var(--mu);margin-top:2px}
+  .sw-btn{min-width:64px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--bd2);background:#f4f4f5;color:var(--sec)}
+  .sw-btn.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18181b;color:#fff;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;display:none;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="hdr">
+    <div class="brand">Smart IR</div>
+    <div class="hdr-r">
+      <span id="hdrEnv" class="env-chip">--°C / --%</span>
+      <span id="netBadge" class="badge"><span class="dot"></span><span id="netTxt">Local AP</span></span>
+    </div>
+  </div>
+  <div class="nav">
+    <button id="navCtrl" class="active" onclick="openTab('ctrl')">Điều khiển</button>
+    <button id="navIr" onclick="openTab('ir')">Thiết lập IR</button>
+    <button id="navSys" onclick="openTab('sys')">Hệ thống</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- TAB 1: ĐIỀU KHIỂN -->
+  <div id="paneCtrl" class="pane active">
+    <div class="card">
+      <div class="prof-bar">
+        <div id="profList" class="prof-list"></div>
+        <button class="ico-btn" title="Thêm Profile" onclick="addProfile()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="ico-btn" title="Đổi tên Profile" onclick="renameProfile()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </button>
+        <button id="delProfBtn" class="ico-btn del" title="Xóa Profile" onclick="deleteProfile()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+
+      <div class="remote-body">
+        <div class="remote-top">
+          <span class="r-brand">SMART IR</span>
+          <span id="irEye" class="ir-eye"></span>
+          <span id="lcdProfIdx" class="r-brand">1/1</span>
+        </div>
+        <div id="remoteLcd" class="lcd">
+          <div class="lcd-top">
+            <span id="lcdTitle">Profile 1</span>
+            <span id="lcdEnv">--°C / --%</span>
+          </div>
+          <div id="lcdMain" class="lcd-main txt">Sẵn sàng</div>
+          <div class="lcd-meta">
+            <span id="lcdM1">IR 38kHz</span>
+            <span id="lcdM2">0/5 nút</span>
+            <span id="lcdM3" class="lcd-badge">READY</span>
+          </div>
+        </div>
+
+        <div class="pad">
+          <button id="sb0" class="sbtn pwr pos-n0" onclick="sendSlot(0)"><span class="eico" title="Đổi tên nút" onclick="renameBtn(event,0)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span id="sn0" class="sname">ON / OFF</span><span id="sd0" class="ssub">Trống</span></button>
+          <button id="sb1" class="sbtn pos-n1" onclick="sendSlot(1)"><span class="eico" title="Đổi tên nút" onclick="renameBtn(event,1)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span id="sn1" class="sname">Nút N1</span><span id="sd1" class="ssub">Trống</span></button>
+          <button id="sb2" class="sbtn pos-n2" onclick="sendSlot(2)"><span class="eico" title="Đổi tên nút" onclick="renameBtn(event,2)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span id="sn2" class="sname">Nút N2</span><span id="sd2" class="ssub">Trống</span></button>
+          <div id="padCenter" class="pos-center">OK</div>
+          <button id="sb4" class="sbtn pos-n4" onclick="sendSlot(4)"><span class="eico" title="Đổi tên nút" onclick="renameBtn(event,4)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span id="sn4" class="sname">Nút N4</span><span id="sd4" class="ssub">Trống</span></button>
+          <button id="sb3" class="sbtn pos-n3" onclick="sendSlot(3)"><span class="eico" title="Đổi tên nút" onclick="renameBtn(event,3)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span><span id="sn3" class="sname">Nút N3</span><span id="sd3" class="ssub">Trống</span></button>
+          <button id="sb5" class="sbtn func pos-func" onclick="funcAction()"><span id="sn5" class="sname">FUNC</span><span id="sd5" class="ssub">Đổi Profile</span></button>
+        </div>
+      </div>
+
+      <div id="ctrlStatus" class="status"><span class="sdot"></span><span id="ctrlStatusTxt">Sẵn sàng</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: THIẾT LẬP IR -->
+  <div id="paneIr" class="pane">
+    <div class="card">
+      <div class="subtabs">
+        <button id="subBtnBrand" class="active" onclick="openSub('brand')">Chọn hãng</button>
+        <button id="subBtnScan" onclick="openSub('scan')">Dò tự động</button>
+        <button id="subBtnLearn" onclick="openSub('learn')">Học nút</button>
+      </div>
+
+      <!-- Sub-tab 1: Chọn hãng trực tiếp -->
+      <div id="subBrand" class="subpane active">
+        <label>Loại thiết bị</label>
+        <select id="directCat" onchange="populateDirectBrands()">
+          <option value="1">Tivi</option>
+          <option value="2">Quạt điện</option>
+          <option value="3">Điều hòa</option>
+        </select>
+
+        <label>Hãng / Model</label>
+        <select id="directBrand" onchange="onDirectBrandChange()"></select>
+
+        <button id="btnDirectApplyAll" class="b-pri mt10" onclick="directApplyAll()">Nạp 5 nút vào Profile</button>
+        <div class="g2 mt8">
+          <button class="b-sec" onclick="directTest()">Phát thử</button>
+          <button class="b-sec" onclick="directSaveSlot()">Lưu vào nút</button>
+        </div>
+        <div class="div"></div>
+        <button class="b-sec" onclick="detectAcStart()">Nhận dạng từ remote điều hòa gốc (15s)</button>
+      </div>
+
+      <!-- Sub-tab 2: Dò mã tự động -->
+      <div id="subScan" class="subpane">
+        <label>Nhóm thiết bị</label>
+        <select id="scanCat">
+          <option value="1">Tivi</option>
+          <option value="2">Quạt điện</option>
+          <option value="3">Điều hòa</option>
+          <option value="0">Tất cả thiết bị</option>
+        </select>
+        <div class="g2 mt10">
+          <button class="b-pri" onclick="scanStart()">Bắt đầu dò</button>
+          <button class="b-red" onclick="scanStop()">Dừng</button>
+        </div>
+
+        <div id="matchBox" class="match">
+          <div id="matchTitle" class="match-hdr">Đã chốt: --</div>
+          <div class="g3">
+            <button class="b-sec" onclick="scanPrev()">Lùi</button>
+            <button class="b-sec" onclick="scanTest()">Phát lại</button>
+            <button class="b-sec" onclick="scanNext()">Tiến</button>
+          </div>
+          <button id="btnApplyAll" class="b-pri mt8" onclick="scanApply()">Nạp 5 nút vào Profile</button>
+          <button class="b-sec mt8" onclick="scanSave()">Lưu vào nút đang chọn</button>
+        </div>
+      </div>
+
+      <!-- Sub-tab 3: Học từ remote gốc -->
+      <div id="subLearn" class="subpane">
+        <label>Nút mục tiêu</label>
+        <select id="learnSlot">
+          <option value="0">ON / OFF (GPIO 5)</option>
+          <option value="1">Nút N1 (GPIO 3)</option>
+          <option value="2">Nút N2 (GPIO 4)</option>
+          <option value="3">Nút N3 (GPIO 6)</option>
+          <option value="4">Nút N4 (GPIO 2)</option>
+        </select>
+        <button class="b-pri mt10" onclick="startLearn()">Học lệnh từ remote gốc (10s)</button>
+        <button class="b-red-out mt8" onclick="deleteSlot()">Xóa mã nút đang chọn</button>
+      </div>
+
+      <div id="statusBox" class="status"><span class="sdot"></span><span id="statusBoxTxt">Sẵn sàng</span></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: HỆ THỐNG -->
+  <div id="paneSys" class="pane">
+    <div class="card">
+      <div class="card-title">Môi trường &amp; Trạng thái</div>
+      <div class="g2" style="margin-bottom:10px">
+        <div class="stat-box">
+          <div class="stat-lbl">Nhiệt độ</div>
+          <div class="stat-val"><span id="dhtT">--</span>°C</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-lbl">Độ ẩm</div>
+          <div class="stat-val"><span id="dhtH">--</span>%</div>
+        </div>
+      </div>
+      <div class="kv"><span>Tên thiết bị</span><span><b id="devName">--</b> <button class="b-sec" style="width:auto;padding:3px 8px;font-size:11px;margin-left:6px" onclick="renameDevice()">Đổi tên</button></span></div>
+      <div class="kv"><span>Mã thiết bị</span><b id="devId">--</b></div>
+      <div class="kv"><span>MQTT Cloud</span><b id="mqttSt">--</b></div>
+      <div class="kv"><span>Địa chỉ IP</span><b id="staIp">--</b></div>
+      <div class="kv"><span>WiFi đã lưu</span><b id="savedSsid">--</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cấu hình WiFi</div>
+      <label>Tên WiFi (SSID)</label>
+      <input id="wifiSsid" type="text" placeholder="Nhập tên WiFi...">
+      <label>Mật khẩu WiFi</label>
+      <input id="wifiPass" type="password" placeholder="Nhập mật khẩu WiFi...">
+      <button class="b-pri mt10" onclick="saveWifi()">Lưu và kết nối</button>
+      <button class="b-sec mt8" onclick="clearWifi()">Xóa cấu hình WiFi</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Thiết bị</div>
+      <div class="sw-row">
+        <div>
+          <div class="sw-lbl">Đèn LED trạng thái (GPIO 10)</div>
+          <div class="sw-sub">Báo hiệu khi thu phát hồng ngoại</div>
+        </div>
+        <button id="ledBtn" class="sw-btn" onclick="toggleLed()">Tắt</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const gpioMap = [5,3,4,6,2];
+const modeNames = ['AUTO','COOL','HEAT','DRY','FAN'];
+const fanNames = ['AUTO','MIN','LOW','MED','HIGH','MAX'];
+const swingNames = ['OFF','AUTO','LOW','MID','HIGH'];
+
+let curProf = 0, profilesData = [], univList = [], isBusy = false, refreshBusy = false, pollTimer = null;
+
+function esc(s){
+  return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function toast(msg){
+  if(!msg) return;
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(window._tt); window._tt = setTimeout(()=>t.style.display='none', 2000);
+}
+
+function openTab(name){
+  const map = {ctrl:['navCtrl','paneCtrl'], ir:['navIr','paneIr'], sys:['navSys','paneSys']};
+  Object.keys(map).forEach(k => {
+    $(map[k][0]).classList.toggle('active', k === name);
+    $(map[k][1]).classList.toggle('active', k === name);
+  });
+}
+
+function openSub(name){
+  const map = {brand:['subBtnBrand','subBrand'], scan:['subBtnScan','subScan'], learn:['subBtnLearn','subLearn']};
+  Object.keys(map).forEach(k => {
+    $(map[k][0]).classList.toggle('active', k === name);
+    $(map[k][1]).classList.toggle('active', k === name);
+  });
+}
+
+async function api(url, body){
+  const ctrl = new AbortController();
+  const tid = setTimeout(()=>ctrl.abort(), 4000);
+  try{
+    const opt = body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctrl.signal} : {signal:ctrl.signal};
+    const r = await fetch(url, opt);
+    if(!r.ok) return null;
+    return await r.json();
+  }catch(e){ toast('Mất kết nối ESP32!'); return null; }
+  finally{ clearTimeout(tid); }
+}
+
+function fmtTemp(t){
+  const n = Number(t || 26);
+  return Math.abs(n - Math.round(n)) >= 0.25 ? n.toFixed(1) : String(Math.round(n));
+}
+
+function flashIrEye(){
+  const e = $('irEye'); if(!e) return;
+  e.classList.add('tx'); clearTimeout(window._iet);
+  window._iet = setTimeout(()=>e.classList.remove('tx'), 220);
+}
+
+function renderState(s){
+  if(!s || !s.profiles) return;
+  curProf = s.profile || 0;
+  profilesData = s.profiles || [];
+  isBusy = !!(s.scanning || s.learning || s.detecting_ac);
+
+  $('profList').innerHTML = profilesData.map((p, i) =>
+    `<button class="prof-btn ${i===curProf?'active':''}" onclick="setProfile(${i})">${esc(p.name)}</button>`
+  ).join('');
+  $('delProfBtn').style.display = profilesData.length > 1 ? 'inline-flex' : 'none';
+
+  const curObj = profilesData[curProf] || {name:'Profile', kind:0, btns:['ON / OFF','Nút N1','Nút N2','Nút N3','Nút N4']};
+  const sel = $('learnSlot'), prevSel = sel.value;
+  let filledCnt = 0;
+  for(let i=0;i<5;i++){
+    const bName = (curObj.btns && curObj.btns[i]) ? curObj.btns[i] : `Nút ${i+1}`;
+    $('sn'+i).textContent = bName;
+    if(sel.options[i]) sel.options[i].text = `${bName} (GPIO ${gpioMap[i]})`;
+    const desc = (s.slots && s.slots[i]) ? s.slots[i] : '';
+    if(desc !== '') filledCnt++;
+    $('sb'+i).classList.toggle('empty', desc === '');
+    if(i > 0) $('sb'+i).classList.toggle('active-btn', desc !== '');
+    $('sd'+i).textContent = desc || 'Trống';
+  }
+  sel.value = prevSel;
+  $('sd5').textContent = isBusy ? 'Dừng' : (profilesData.length > 1 ? `P${curProf+1}/${profilesData.length}` : 'Đổi Profile');
+
+  const envTxt = `${s.dht_ok ? s.temp.toFixed(1) : '--'}°C / ${s.dht_ok ? s.hum.toFixed(0) : '--'}%`;
+  $('hdrEnv').textContent = envTxt;
+  $('lcdEnv').textContent = envTxt;
+  $('lcdProfIdx').textContent = `${curProf+1}/${profilesData.length || 1}`;
+
+  const lcd = $('remoteLcd'), lcdMain = $('lcdMain');
+  if(curObj.kind === 1 && curObj.ac){
+    const ac = curObj.ac, tStr = fmtTemp(ac.temp);
+    lcd.classList.toggle('off', !ac.power);
+    $('lcdTitle').textContent = curObj.name;
+    lcdMain.className = 'lcd-main';
+    lcdMain.textContent = ac.power ? `${tStr}°C` : 'OFF';
+    $('lcdM1').textContent = `${modeNames[(ac.mode ?? 1)%5]} / ${fanNames[(ac.fan||0)%6]}`;
+    $('lcdM2').textContent = `SW:${swingNames[(ac.swingv||0)%5]}`;
+    $('lcdM3').textContent = `${ac.proto_name || 'AC'} ${ac.power ? 'ON' : 'OFF'}`;
+    $('padCenter').textContent = ac.power ? `${tStr}°` : 'OFF';
+  } else {
+    lcd.classList.remove('off');
+    $('lcdTitle').textContent = curObj.name;
+    lcdMain.className = 'lcd-main txt';
+    lcdMain.textContent = s.status || 'Sẵn sàng';
+    $('lcdM1').textContent = 'IR 38kHz';
+    $('lcdM2').textContent = `${filledCnt}/5 nút`;
+    $('lcdM3').textContent = s.mqtt_ok ? 'ONLINE' : 'LOCAL';
+    $('padCenter').textContent = 'OK';
+  }
+
+  let cls = 'status';
+  if(s.scanning) cls += ' scanning';
+  else if(s.learning || s.detecting_ac) cls += ' learning';
+  else if(s.msg_ok) cls += ' ok';
+  const stText = `${curObj.name} | ${s.status || 'Sẵn sàng'}`;
+  $('statusBox').className = cls; $('statusBoxTxt').textContent = stText;
+  $('ctrlStatus').className = cls; $('ctrlStatusTxt').textContent = stText;
+
+  if(s.scan_label){
+    $('matchBox').style.display = 'block';
+    $('matchTitle').textContent = (s.scanning ? 'Đang phát: ' : 'Đã chốt: ') + s.scan_label + (s.scan_prog ? ` [${s.scan_prog}]` : '');
+    $('btnApplyAll').textContent = s.scan_is_ac ? 'Nạp 5 nút Điều hòa (26°C)' : 'Nạp 5 nút vào Profile';
+  } else {
+    $('matchBox').style.display = 'none';
+  }
+
+  if(s.saved_ssid !== undefined) $('savedSsid').textContent = s.saved_ssid || 'Chưa cấu hình';
+  if(s.dev_id) $('devId').textContent = s.dev_id;
+  $('devName').textContent = (s.dev_name && s.dev_name.length) ? s.dev_name : (s.dev_id || '--');
+  $('dhtT').textContent = s.dht_ok ? s.temp.toFixed(1) : '--';
+  $('dhtH').textContent = s.dht_ok ? s.hum.toFixed(0) : '--';
+  $('staIp').textContent = s.wifi_ok ? s.sta_ip : 'Chưa kết nối';
+  $('mqttSt').textContent = s.mqtt_ok ? 'Đã kết nối (TLS)' : (s.wifi_ok ? 'Đang kết nối...' : 'Ngoại tuyến');
+  $('netTxt').textContent = s.mqtt_ok ? 'Online' : 'Local AP';
+  $('netBadge').className = 'badge' + (s.mqtt_ok ? ' on' : '');
+  $('ledBtn').textContent = s.led_on ? 'Bật' : 'Tắt';
+  $('ledBtn').className = 'sw-btn' + (s.led_on ? ' on' : '');
+}
+
+async function refresh(){
+  if(refreshBusy) return;
+  refreshBusy = true;
+  clearTimeout(pollTimer);
+  let ok = false;
+  try{
+    const s = await api('/api/state');
+    if(s && s.profiles){ renderState(s); ok = true; }
+  }finally{
+    refreshBusy = false;
+    pollTimer = setTimeout(refresh, !ok ? 2500 : (isBusy ? 350 : 1200));
+  }
+}
+async function toggleLed(){ const r = await api('/api/led/toggle', {}); if(r){ toast(r.msg); refresh(); } }
+async function renameDevice(){ const cur = $('devName').textContent; const name = prompt('Đặt tên thiết bị (VD: Phòng khách):', cur === '--' ? '' : cur); if(name === null) return; const r = await api('/api/device/rename', {name: name.trim()}); if(r){ toast('Đã cập nhật tên thiết bị!'); renderState(r); } }
+
+async function setProfile(p){
+  const r = await api('/api/profile/select', {profile: p});
+  if(r){ toast(`Đã chọn ${r.profiles[p]?.name || 'Profile'}`); renderState(r); }
+}
+async function funcAction(){
+  if(isBusy){ await scanStop(); return; }
+  if(profilesData.length <= 1){ toast('Chỉ có 1 Profile'); return; }
+  await setProfile((curProf + 1) % profilesData.length);
+}
+async function addProfile(){
+  const name = prompt('Tên Profile mới:', `Profile ${profilesData.length + 1}`);
+  if(!name || !name.trim()) return;
+  const r = await api('/api/profile/add', {name: name.trim()});
+  if(r){ toast(r.msg || 'Đã thêm!'); renderState(r.state || r); }
+}
+async function renameProfile(){
+  const curName = profilesData[curProf]?.name || `Profile ${curProf+1}`;
+  const name = prompt('Đổi tên Profile thành:', curName);
+  if(!name || !name.trim()) return;
+  const r = await api('/api/profile/rename', {profile: curProf, name: name.trim()});
+  if(r){ toast('Đã đổi tên!'); renderState(r); }
+}
+async function deleteProfile(){
+  if(profilesData.length <= 1) return;
+  const curName = profilesData[curProf]?.name || '';
+  if(!confirm(`Xóa "${curName}"?`)) return;
+  const r = await api('/api/profile/delete', {profile: curProf});
+  if(r){ toast('Đã xóa!'); renderState(r); }
+}
+async function renameBtn(ev, slot){
+  ev.stopPropagation();
+  const curName = profilesData[curProf]?.btns[slot] || `Nút ${slot+1}`;
+  const name = prompt('Đổi tên nút thành:', curName);
+  if(!name || !name.trim()) return;
+  const r = await api('/api/btn/rename', {profile: curProf, slot, name: name.trim()});
+  if(r){ toast('Đã đổi tên nút!'); renderState(r); }
+}
+async function sendSlot(slot){
+  flashIrEye();
+  const r = await api('/api/send', {profile: curProf, slot});
+  if(r){ toast(r.msg); setTimeout(refresh, 130); }
+}
+async function startLearn(){
+  const slot = parseInt($('learnSlot').value);
+  const r = await api('/api/learn', {profile: curProf, slot});
+  if(r){ toast(r.msg); refresh(); }
+}
+async function deleteSlot(){
+  const slot = parseInt($('learnSlot').value);
+  const r = await api('/api/delete', {profile: curProf, slot});
+  if(r){ toast(r.msg || 'Đã xóa!'); renderState(r); }
+}
+async function scanStart(){ const r = await api('/api/scan/start', {cat: parseInt($('scanCat').value)}); if(r){ toast(r.msg); refresh(); } }
+async function scanStop(){ const r = await api('/api/scan/stop', {}); if(r){ toast(r.msg); refresh(); } }
+async function scanPrev(){ const r = await api('/api/scan/prev', {}); if(r){ toast(r.msg); refresh(); } }
+async function scanNext(){ const r = await api('/api/scan/next', {}); if(r){ toast(r.msg); refresh(); } }
+async function scanTest(){ const r = await api('/api/scan/test', {}); if(r){ toast(r.msg); refresh(); } }
+async function scanSave(){
+  const r = await api('/api/scan/save', {profile: curProf, slot: parseInt($('learnSlot').value)});
+  if(r){ toast(r.msg); setTimeout(refresh, 130); }
+}
+async function scanApply(){
+  flashIrEye();
+  const r = await api('/api/scan/apply', {profile: curProf});
+  if(r){ toast(r.msg); setTimeout(()=>{ openTab('ctrl'); refresh(); }, 160); }
+}
+async function saveWifi(){
+  const ssid = $('wifiSsid').value.trim(), pass = $('wifiPass').value;
+  if(!ssid){ toast('Nhập tên WiFi!'); return; }
+  const r = await api('/api/wifi', {ssid, pass});
+  if(r){ toast(r.msg); refresh(); }
+}
+async function clearWifi(){
+  if(!confirm('Xóa WiFi đã lưu và chỉ chạy AP?')) return;
+  const r = await api('/api/wifi/clear', {});
+  if(r){ toast(r.msg); refresh(); }
+}
+
+async function loadUnivList(){
+  try{
+    const res = await fetch('/api/univ/list');
+    if(res.ok){
+      const arr = await res.json();
+      if(Array.isArray(arr) && arr.length){ univList = arr; populateDirectBrands(); return; }
+    }
+  }catch(e){}
+  setTimeout(loadUnivList, 3000);
+}
+function populateDirectBrands(){
+  const cat = parseInt($('directCat').value), sel = $('directBrand');
+  sel.innerHTML = '';
+  univList.filter(x => x.cat === cat).forEach(item => {
+    const opt = document.createElement('option');
+    opt.value = item.id; opt.textContent = item.name;
+    sel.appendChild(opt);
+  });
+  onDirectBrandChange();
+}
+function onDirectBrandChange(){
+  const item = univList.find(x => x.id === parseInt($('directBrand').value));
+  if(item) $('btnDirectApplyAll').textContent = item.is_ac ? 'Nạp 5 nút Điều hòa (26°C) vào Profile' : 'Nạp 5 nút vào Profile';
+}
+async function directTest(){
+  const id = parseInt($('directBrand').value); if(isNaN(id)) return;
+  flashIrEye(); const r = await api('/api/scan/test', {id}); if(r){ toast(r.msg); refresh(); }
+}
+async function directSaveSlot(){
+  const id = parseInt($('directBrand').value); if(isNaN(id)) return;
+  flashIrEye(); const r = await api('/api/scan/save', {profile: curProf, slot: parseInt($('learnSlot').value), id});
+  if(r){ toast(r.msg); setTimeout(refresh, 130); }
+}
+async function directApplyAll(){
+  const id = parseInt($('directBrand').value); if(isNaN(id)) return;
+  flashIrEye(); const r = await api('/api/scan/apply', {profile: curProf, id});
+  if(r){ toast(r.msg); setTimeout(()=>{ openTab('ctrl'); refresh(); }, 160); }
+}
+async function detectAcStart(){
+  const r = await api('/api/ac/detect', {profile: curProf});
+  if(r){ toast(r.msg); refresh(); }
+}
+
+loadUnivList();
+refresh();
+</script>
+</body>
+</html>
