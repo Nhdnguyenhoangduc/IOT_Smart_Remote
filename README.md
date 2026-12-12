@@ -161,32 +161,32 @@ Bảng điều khiển trực quan trên nền tảng Web (`Smart IR`, tương t
 #### 1) Tab Thiết bị — Quản lý đội thiết bị (Fleet Management)
 Theo dõi tổng quan số lượng thiết bị (`Total`, `Online`, `Offline`), lọc/tìm kiếm nhanh, xem phiên bản firmware, cường độ Wi-Fi (`RSSI`), `IP` và đổi tên thiết bị:
 <p align="center">
-  <img src="docs/images/dashboard_devices.png" alt="Tab Thiết bị - Node-RED Dashboard" width="780">
+  <img src="docs/images/dashboard_devices.png" alt="Tab Thiết bị - Node-RED Dashboard" width="840">
 </p>
 
 #### 2) Tab Điều khiển — Tay cầm điều khiển từ xa
 Chuyển đổi nhanh giữa các Profile thiết bị, điều khiển cụm phím hồng ngoại trực quan, xem log trạng thái và bật/tắt LED chỉ báo:
-| Tổng quan Tay cầm & Chọn Profile | Cụm phím điều khiển IR & Trạng thái LED |
-|:---:|:---:|
-| <img src="docs/images/dashboard_remote_top.png" width="420"> | <img src="docs/images/dashboard_remote_bottom.png" width="420"> |
+<p align="center">
+  <img src="docs/images/dashboard_remote.png" alt="Tab Điều khiển - Node-RED Dashboard" width="460">
+</p>
 
 #### 3) Tab Thiết lập IR — Chọn hãng, Dò tự động & Học nút
 Hỗ trợ nạp nhanh từ kho mã Universal (**Chọn hãng**), quét tìm mã tự động (**Dò tự động / AC Auto-Detect**) và học mã trực tiếp từ remote gốc (**Học nút**):
-<p align="center">
-  <img src="docs/images/dashboard_ir_setup.png" alt="Tab Thiết lập IR - Node-RED Dashboard" width="780">
-</p>
+| Chọn hãng (Kho mã Universal) | Dò tự động (IR Scan) | Học nút từ remote gốc |
+|:---:|:---:|:---:|
+| <img src="docs/images/dashboard_ir_brand.png" alt="Tab Thiết lập IR - Chọn hãng" width="290"> | <img src="docs/images/dashboard_ir_scan.png" alt="Tab Thiết lập IR - Dò tự động" width="290"> | <img src="docs/images/dashboard_ir_learn.png" alt="Tab Thiết lập IR - Học nút" width="290"> |
 
 #### 4) Tab Môi trường — Giám sát Nhiệt độ & Độ ẩm (DHT11)
 Hiển thị bảng tổng quan cảm biến phòng, đồng hồ đo Gauge (Nhiệt độ °C, Độ ẩm %) và biểu đồ lịch sử biến thiên theo thời gian thực:
 <p align="center">
-  <img src="docs/images/dashboard_environment.png" alt="Tab Môi trường - Node-RED Dashboard" width="780">
+  <img src="docs/images/dashboard_environment.png" alt="Tab Môi trường - Node-RED Dashboard" width="900">
 </p>
 
 #### 5) Tab Hệ thống & OTA — Cấu hình Wi-Fi & Cập nhật FOTA Anti-Brick
 Hiển thị thông số hệ thống (`Heap`, `RSSI`, `FW`), cấu hình Wi-Fi từ xa và biểu mẫu cập nhật FOTA (hỗ trợ Single / Fleet OTA, kiểm tra SHA-256, thanh tiến độ thời gian thực):
-| Thông tin thiết bị & Cấu hình Wi-Fi từ xa | Biểu mẫu FOTA & Thanh tiến độ cập nhật |
-|:---:|:---:|
-| <img src="docs/images/dashboard_system_top.png" width="420"> | <img src="docs/images/dashboard_system_ota.png" width="420"> |
+<p align="center">
+  <img src="docs/images/dashboard_system_ota.png" alt="Tab Hệ thống & OTA - Node-RED Dashboard" width="520">
+</p>
 
 ### 7.2. Giao diện Web Cục bộ (`index.html` / `src/web_server.cpp` & `src/web_ui_assets.h`)
 Được nén Gzip và nhúng trực tiếp vào bộ nhớ Flash (PROGMEM) của ESP32-C3, cho phép truy cập qua IP nội bộ hoặc Access Point `Universal-Smart-Remote` (mật khẩu mặc định `12345678`) để sử dụng đầy đủ tính năng điều khiển, học lệnh, tạo/xóa Profile và cấu hình Wi-Fi ngay cả khi mất Internet.
@@ -261,7 +261,55 @@ IOT_Smart_Remote/
 
 ---
 
-## 10. Bảng Thông Số Kỹ Thuật Dự Án
+## 10. Kết Quả Kiểm Thử Thực Tế (Test Cases & Results)
+
+> **Ghi chú:** Phần kết quả quan sát thực tế và mốc thời gian đối chiếu đang được để trống và sẽ được cập nhật đầy đủ sau khi phân tích video demo sản phẩm.
+
+### 10.1. Phần cứng & Chế độ Offline 6 nút bấm (Quạt điện mã không xác định tại nhà)
+
+| Mã TC | Kịch bản kiểm thử | Điều kiện / Thao tác | Kết quả thực tế | Mốc video | Đánh giá |
+|:---:|:---|:---|:---|:---:|:---:|
+| `TC-01` | Khởi động mạch & Khóa `GPIO 1` | Cấp nguồn USB-C, quan sát LED RGB (`GPIO 10`) & Serial `115200` | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-02` | Dò mã tự động (`IR Scan`) cho quạt lạ | Chạy `IR Scan` trên Node-RED/Web UI hướng vào quạt điện | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-03` | Học mã từ remote gốc bằng nút cứng | Giữ `N0`–`N2` 1.5s, bấm remote gốc khi mắt thu bật nguồn `GPIO 8` | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-04` | Hủy chế độ học lệnh đang chờ | Giữ nút vào chế độ học rồi bấm nhanh nút bất kỳ (`CMD_STOP_ALL`) | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-05` | Điều khiển quạt Offline 100% | Ngắt Wi-Fi, bấm `N0`–`N4` phát xung qua 4 LED TSAL6100 + D882 | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-06` | Bền vững LittleFS & Chuyển Profile | Rút nguồn USB-C cắm lại kiểm tra mã đã học; bấm `FUNC (GPIO 0)` | *(Chờ cập nhật từ video)* | — | [ ] |
+
+### 10.2. Chế độ AP Fallback & Giao diện Web UI cục bộ
+
+| Mã TC | Kịch bản kiểm thử | Điều kiện / Thao tác | Kết quả thực tế | Mốc video | Đánh giá |
+|:---:|:---|:---|:---|:---:|:---:|
+| `TC-07` | Kích hoạt Wi-Fi AP Fallback | Giữ nút `FUNC (GPIO 0)` 3 giây (hoặc mất Wi-Fi/MQTT > 15s) | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-08` | Local Web UI tại `192.168.4.1` | Kết nối AP `Universal-Smart-Remote`, điều khiển quạt, sửa Profile, lưu Wi-Fi | *(Chờ cập nhật từ video)* | — | [ ] |
+
+### 10.3. Cloud Node-RED Dashboard & Cảm biến DHT11
+
+| Mã TC | Kịch bản kiểm thử | Điều kiện / Thao tác | Kết quả thực tế | Mốc video | Đánh giá |
+|:---:|:---|:---|:---|:---:|:---:|
+| `TC-09` | Kết nối EMQX MQTT TLS 8883 & Fleet UI | Theo dõi `Online`, `FW`, `RSSI`, `Heap`, `IP` và đổi tên thiết bị | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-10` | Cảm biến DHT11 (`GPIO 9`) thời gian thực | Hà hơi vào DHT11, quan sát Gauge & Line Chart trên Tab Môi trường | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-11` | Đồng bộ 2 chiều Cloud ↔ Thiết bị | Bấm điều khiển trên Node-RED và bấm đổi Profile/học nút trên mạch | *(Chờ cập nhật từ video)* | — | [ ] |
+
+### 10.4. Cơ chế Cập nhật FOTA Chống Biến Thành Cục Gạch (Anti-Brick)
+
+| Mã TC | Kịch bản kiểm thử | Điều kiện / Thao tác | Kết quả thực tế | Mốc video | Đánh giá |
+|:---:|:---|:---|:---|:---:|:---:|
+| `TC-12` | FOTA thành công qua HTTPS + SHA-256 | Nhập đúng URL `.bin` & SHA-256, quan sát LED Fechner & LittleFS sau reboot | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-13` | Chặn file lỗi khi sai mã SHA-256 | Cố tình sửa sai 1 ký tự SHA-256, kích hoạt OTA và kiểm tra phiên bản | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-14` | Mất nguồn giữa chừng khi đang nạp | Rút cáp USB-C khi LED Cyan đang tải dở rồi cắm lại kiểm tra boot | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-15` | Auto-Rollback sau 180s khi lỗi MQTT | Nạp firmware đổi sai `MQTT_PORT` (`8884`), chờ hết 180s kiểm tra hoàn nguyên | *(Chờ cập nhật từ video)* | — | [ ] |
+
+### 10.5. Kiểm thử Điều hòa thực tế tại phòng học
+
+| Mã TC | Kịch bản kiểm thử | Điều kiện / Thao tác | Kết quả thực tế | Mốc video | Đánh giá |
+|:---:|:---|:---|:---|:---:|:---:|
+| `TC-16` | Tự động nhận diện hãng (`AC Auto-Detect`) | Bật nhận diện 15s và bấm remote điều hòa gốc vào mắt thu VS1838B | *(Chờ cập nhật từ video)* | — | [ ] |
+| `TC-17` | Điều khiển điều hòa Stateful thực tế | Hướng 4 LED TSAL6100 + D882 lên dàn lạnh, test `ON/OFF`, nhiệt độ, đảo gió | *(Chờ cập nhật từ video)* | — | [ ] |
+
+---
+
+## 11. Bảng Thông Số Kỹ Thuật Dự Án
 
 | Thông số | Giá trị thực tế đạt được | Ghi chú kỹ thuật |
 |:---|:---|:---|
@@ -277,14 +325,14 @@ IOT_Smart_Remote/
 
 ---
 
-## 11. Khả Năng Ứng Dụng Thực Tế & Lộ Trình Phát Triển
+## 12. Khả Năng Ứng Dụng Thực Tế & Lộ Trình Phát Triển
 
-### 11.1. Khả năng ứng dụng thực tế
+### 12.1. Khả năng ứng dụng thực tế
 * **Nâng cấp nhà thông minh chi phí thấp:** Kết nối các thiết bị điện gia dụng truyền thống vào hệ sinh thái điều khiển thông minh mà không cần thay thế thiết bị gốc.
 * **Tự động hóa phòng khách và phòng ngủ:** Thiết lập kịch bản tự động bật điều hòa hoặc quạt khi nhiệt độ từ cảm biến DHT11 vượt ngưỡng cài đặt trên Node-RED.
 * **Quản lý thiết bị tập trung trong trường học và cơ quan:** Quản trị viên dễ dàng kiểm soát máy chiếu, quạt và điều hòa tại các phòng học/văn phòng từ xa thông qua tính năng Fleet Management và Fleet OTA.
 
-### 11.2. Kế hoạch & lộ trình phát triển tương lai
+### 12.2. Kế hoạch & lộ trình phát triển tương lai
 - [ ] **Mở rộng giao thức chuẩn Matter / Apple HomeKit:** Tích hợp tương thích trực tiếp với Home Assistant và Google Home.
 - [ ] **Tối ưu hóa chế độ ngủ sâu (Deep Sleep):** Kết hợp cảm biến chuyển động PIR để đánh thức vi điều khiển, hướng tới thiết kế chạy pin sạc.
 - [ ] **Cấu hình mạng không chạm (BLE Provisioning):** Bổ sung tính năng quét mã QR hoặc cấu hình Wi-Fi qua Bluetooth Low Energy.
