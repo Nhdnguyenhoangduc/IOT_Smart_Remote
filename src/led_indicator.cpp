@@ -1,18 +1,15 @@
 #include "led_indicator.h"
+#include "version.h"
+#include "app_state.h"
 
 static LedMode currentMode = LED_MODE_NORMAL;
 static int currentOtaPct   = -1;
 static bool ledEnabled     = true;
 
-// ============================================================
-//  Hieu chinh do sang theo Dinh luat Fechner / Stevens
-//  PWM = 254 * (pct / 100)^2.4 + 1
-// ============================================================
-static inline uint8_t getPerceivedBrightness(int pct) {
-  if (pct <= 0) return 1;
-  if (pct >= 100) return 255;
-  float normalized = pct / 100.0f;
-  return (uint8_t)(roundf(powf(normalized, 2.4f) * 254.0f) + 1.0f);
+static int getVersionPatch() {
+  String v = FW_VERSION;
+  int last = v.lastIndexOf('.');
+  return (last >= 0) ? v.substring(last + 1).toInt() : 1;
 }
 
 void ledSetColor(uint8_t r, uint8_t g, uint8_t b) {
@@ -37,48 +34,10 @@ bool ledIsEnabled() {
   return ledEnabled;
 }
 
-static void setLedHue(uint8_t hue, uint8_t bri = 80) {
-  uint8_t r = 0, g = 0, b = 0;
-  uint8_t region = hue / 43;
-  uint8_t remainder = (hue - (region * 43)) * 6;
-
-  uint8_t q = (bri * (255 - remainder)) >> 8;
-  uint8_t t = (bri * remainder) >> 8;
-
-  switch (region) {
-    case 0:  r = bri; g = t;   b = 0;   break;
-    case 1:  r = q;   g = bri; b = 0;   break;
-    case 2:  r = 0;   g = bri; b = t;   break;
-    case 3:  r = 0;   g = q;   b = bri; break;
-    case 4:  r = t;   g = 0;   b = bri; break;
-    default: r = bri; g = 0;   b = q;   break;
-  }
-  ledSetColor(r, g, b);
-}
-
-struct RGBColor { uint8_t r, g, b; };
-static RGBColor getVersionColor() {
-  String v = FW_VERSION;
-  int last = v.lastIndexOf('.');
-  int patch = (last >= 0) ? v.substring(last + 1).toInt() : 0;
-  static const RGBColor palette[] = {
-    {120, 0, 0},    // 0: Do
-    {0, 120, 0},    // 1: Xanh la
-    {0, 0, 120},    // 2: Xanh lam
-    {100, 100, 0},  // 3: Vang
-    {0, 100, 100},  // 4: Cyan
-    {100, 0, 100},  // 5: Magenta
-    {80, 80, 80},   // 6: Trang
-    {120, 40, 0}    // 7: Cam
-  };
-  return palette[patch % 8];
-}
-
 void ledInit() {
-  // Khoi dong LED & chay animation chao mung
-  ledSetColor(80, 0, 0);   delay(200);
-  ledSetColor(0, 80, 0);   delay(200);
-  ledSetColor(0, 0, 80);   delay(200);
+  ledSetColor(80, 0, 0); delay(150);
+  ledSetColor(0, 80, 0); delay(150);
+  ledSetColor(0, 0, 80); delay(150);
   ledSetOff();
   currentMode = LED_MODE_NORMAL;
 }
@@ -87,20 +46,19 @@ void ledSetOtaProgress(int pct) {
   currentMode = LED_MODE_OTA_PROGRESS;
   if (pct != currentOtaPct) {
     currentOtaPct = pct;
-    uint8_t bri = getPerceivedBrightness(pct);
-    // Mau Xanh ngoc (Cyan): sang tu rat mo (1) den cuc sang (255)
+    uint8_t bri = (uint8_t)map(constrain(pct, 0, 100), 0, 100, 10, 255);
     ledSetColor(0, (uint8_t)((bri * 3) / 4), bri);
   }
 }
 
 void ledOtaSuccess() {
   currentMode = LED_MODE_OTA_SUCCESS;
-  ledSetColor(0, 255, 0); // Xanh la 100% ruc ro
+  ledSetColor(0, 255, 0);
 }
 
 void ledOtaFail() {
   currentMode = LED_MODE_OTA_FAILED;
-  ledSetColor(200, 0, 0); // Do bao loi
+  ledSetColor(200, 0, 0);
 }
 
 void ledRollbackAlert() {
@@ -110,75 +68,74 @@ void ledRollbackAlert() {
   }
 }
 
-// --- Cac pattern hoat hoa binh thuong ---
-static void patternVersionColor() {
+static void blinkSolid(uint8_t r, uint8_t g, uint8_t b, uint16_t onMs, uint16_t offMs) {
   static uint32_t t = 0;
   static bool on = false;
-  if (millis() - t < 500) return;
-  t = millis(); on = !on;
-  if (on) {
-    RGBColor c = getVersionColor();
-    ledSetColor(c.r, c.g, c.b);
-  } else {
-    ledSetOff();
-  }
-}
-
-static void patternRainbow() {
-  static uint32_t t = 0;
-  static uint8_t hue = 0;
-  if (millis() - t < 25) return;
+  uint16_t waitMs = on ? onMs : offMs;
+  if (millis() - t < waitMs) return;
   t = millis();
-  setLedHue(hue++, 70);
-}
-
-static void patternStrobe() {
-  static uint32_t t = 0;
-  static bool on = false;
-  uint16_t interval = on ? 50 : 300;
-  if (millis() - t < interval) return;
-  t = millis(); on = !on;
-  if (on) ledSetColor(100, 100, 100);
+  on = !on;
+  if (on) ledSetColor(r, g, b);
   else ledSetOff();
-}
-
-static void patternBreathing() {
-  static uint32_t t = 0;
-  static int pct = 1;
-  static int dir = 1;
-  if (millis() - t < 18) return;
-  t = millis();
-  pct += dir;
-  if (pct >= 100) dir = -1;
-  if (pct <= 1)   dir = 1;
-  uint8_t bri = getPerceivedBrightness(pct);
-  ledSetColor(
-    (uint8_t)((uint16_t)DEMO_R * bri / 255),
-    (uint8_t)((uint16_t)DEMO_G * bri / 255),
-    (uint8_t)((uint16_t)DEMO_B * bri / 255)
-  );
 }
 
 static void patternTriColor() {
   static uint32_t t = 0;
   static uint8_t phase = 0;
-  if (millis() - t < 500) return;
+  if (millis() - t < 400) return;
   t = millis();
-  if (phase == 0)      ledSetColor(100, 0, 0);
-  else if (phase == 1) ledSetColor(0, 100, 0);
-  else                 ledSetColor(0, 0, 100);
+  if (phase == 0)      ledSetColor(120, 100, 0);   // Vang
+  else if (phase == 1) ledSetColor(140, 20, 90);   // Hong
+  else                 ledSetColor(100, 100, 100); // Trang
   phase = (phase + 1) % 3;
 }
 
 void ledLoop() {
   if (!ledEnabled || currentMode != LED_MODE_NORMAL) return;
 
-  switch (DEMO_PATTERN) {
-    case PATTERN_VERSION_COLOR: patternVersionColor(); break;
-    case PATTERN_RAINBOW:       patternRainbow();      break;
-    case PATTERN_STROBE:        patternStrobe();       break;
-    case PATTERN_BREATHING:     patternBreathing();    break;
-    case PATTERN_TRI_COLOR:     patternTriColor();     break;
-    default:                    patternVersionColor(); break;
+  switch (getVersionPatch()) {
+    case 1:  blinkSolid(120, 100, 0, 500, 500);   break; // 1.0.1: Nhay Vang
+    case 2:  blinkSolid(140, 20, 90, 500, 500);   break; // 1.0.2: Nhay Hong
+    case 3:  blinkSolid(100, 100, 100, 500, 500); break; // 1.0.3: Nhay Trang
+    case 4:  blinkSolid(80, 130, 0, 100, 250);    break; // 1.0.4: Chop Vang chanh nhanh
+    case 5:  patternTriColor();                   break; // 1.0.5: Doi 3 mau Vang-Hong-Trang
+    default: blinkSolid(120, 100, 0, 500, 500);   break;
+  }
+}
+
+void ledServiceTick() {
+  if (sysState.otaInProgress) return;
+
+  static uint32_t lastLedBeat = 0;
+  static bool learnBlink      = false;
+  static bool prevLedOn       = true;
+
+  if (!ledIsEnabled()) {
+    if (prevLedOn) {
+      prevLedOn = false;
+      ledSetOff();
+    }
+    if (ledQueue) xQueueReset(ledQueue);
+    return;
+  }
+
+  prevLedOn = true;
+  LedEvent ledEv;
+  if (ledQueue && xQueueReceive(ledQueue, &ledEv, 0) == pdTRUE) {
+    for (uint8_t i = 0; i < ledEv.count; i++) {
+      ledSetColor(ledEv.r, ledEv.g, ledEv.b);
+      vTaskDelay(pdMS_TO_TICKS(ledEv.onMs));
+      ledSetOff();
+      if (i + 1 < ledEv.count) vTaskDelay(pdMS_TO_TICKS(70));
+    }
+    ledSetNormalMode();
+  } else if (sysState.learning || sysState.detectingAc) {
+    if (millis() - lastLedBeat >= 180) {
+      lastLedBeat = millis();
+      learnBlink = !learnBlink;
+      ledSetColor(learnBlink ? 100 : 0, learnBlink ? 45 : 0, 0);
+    }
+  } else {
+    ledLoop();
   }
 }

@@ -14,6 +14,7 @@
 * **Sinh viên thực hiện:** Nguyễn Hoàng Đức ([@Nhdnguyenhoangduc](https://github.com/Nhdnguyenhoangduc))
 * **Giảng viên môn học:** Nguyễn Anh Tuấn
 * **Kho lưu trữ công khai (Public Repo):** [https://github.com/Nhdnguyenhoangduc/IOT_Smart_Remote](https://github.com/Nhdnguyenhoangduc/IOT_Smart_Remote)
+* **Video Demo Sản Phẩm (YouTube):** <!-- Thay URL bên dưới bằng link YouTube sau khi đăng --> [Xem Video Demo trên YouTube (Đang cập nhật link)](https://www.youtube.com/)
 
 ---
 
@@ -155,17 +156,39 @@ Bao gồm vi điều khiển ESP32-C3 Super Mini Zero, cảm biến nhiệt đ�
 ## 7. Giao Diện Điều Khiển & Giám Sát
 
 ### 7.1. Node-RED Dashboard (Giám sát & Điều khiển Đám mây)
-Bảng điều khiển trực quan trên nền tảng Web (tương thích máy tính, máy tính bảng và điện thoại thông minh), giao tiếp thời gian thực hai chiều với thiết bị qua MQTT TLS:
+Bảng điều khiển trực quan trên nền tảng Web (`Smart IR`, tương thích máy tính, máy tính bảng và điện thoại thông minh), giao tiếp thời gian thực hai chiều với thiết bị qua MQTT TLS. Giao diện được tổ chức khoa học thành **5 Tab chức năng riêng biệt**:
 
+#### 1) Tab Thiết bị — Quản lý đội thiết bị (Fleet Management)
+Theo dõi tổng quan số lượng thiết bị (`Total`, `Online`, `Offline`), lọc/tìm kiếm nhanh, xem phiên bản firmware, cường độ Wi-Fi (`RSSI`), `IP` và đổi tên thiết bị:
 <p align="center">
-  <img src="docs/images/nodered_dashboard.png" alt="Giao diện Node-RED Dashboard" width="750">
+  <img src="docs/images/dashboard_devices.png" alt="Tab Thiết bị - Node-RED Dashboard" width="780">
 </p>
 
-* **Quản lý đội thiết bị (Fleet Management) & Nâng cấp FOTA:** Chọn thiết bị theo dõi trạng thái (`online`/`offline`), phiên bản firmware, RSSI, RAM Heap trống, địa chỉ IP; hỗ trợ đổi tên thiết bị, cấu hình Wi-Fi từ xa, nhập thông tin Version, URL `.bin` và mã SHA-256 để kích hoạt FOTA đơn lẻ hoặc hàng loạt (**Fleet OTA**).
-* **Khối Môi trường (DHT11):** Hiển thị Nhiệt độ (°C) và Độ ẩm (%) bằng đồng hồ đo (Gauge) cùng biểu đồ lịch sử biến thiên theo thời gian thực.
-* **Khối Quản lý Profile & Điều khiển IR:** Chuyển đổi linh hoạt giữa các Profile, điều khiển cụm 5 phím (`ON/OFF`, `N1`–`N4`), kích hoạt học lệnh 10 giây, tự động nhận diện điều hòa (**AC Auto-Detect**), dò mã thiết bị (**IR Scan**) và nạp nhanh từ thư viện Universal.
+#### 2) Tab Điều khiển — Tay cầm điều khiển từ xa
+Chuyển đổi nhanh giữa các Profile thiết bị, điều khiển cụm phím hồng ngoại trực quan, xem log trạng thái và bật/tắt LED chỉ báo:
+| Tổng quan Tay cầm & Chọn Profile | Cụm phím điều khiển IR & Trạng thái LED |
+|:---:|:---:|
+| <img src="docs/images/dashboard_remote_top.png" width="420"> | <img src="docs/images/dashboard_remote_bottom.png" width="420"> |
 
-### 7.2. Giao diện Web Cục bộ (`index.html` / `src/web_server.h`)
+#### 3) Tab Thiết lập IR — Chọn hãng, Dò tự động & Học nút
+Hỗ trợ nạp nhanh từ kho mã Universal (**Chọn hãng**), quét tìm mã tự động (**Dò tự động / AC Auto-Detect**) và học mã trực tiếp từ remote gốc (**Học nút**):
+<p align="center">
+  <img src="docs/images/dashboard_ir_setup.png" alt="Tab Thiết lập IR - Node-RED Dashboard" width="780">
+</p>
+
+#### 4) Tab Môi trường — Giám sát Nhiệt độ & Độ ẩm (DHT11)
+Hiển thị bảng tổng quan cảm biến phòng, đồng hồ đo Gauge (Nhiệt độ °C, Độ ẩm %) và biểu đồ lịch sử biến thiên theo thời gian thực:
+<p align="center">
+  <img src="docs/images/dashboard_environment.png" alt="Tab Môi trường - Node-RED Dashboard" width="780">
+</p>
+
+#### 5) Tab Hệ thống & OTA — Cấu hình Wi-Fi & Cập nhật FOTA Anti-Brick
+Hiển thị thông số hệ thống (`Heap`, `RSSI`, `FW`), cấu hình Wi-Fi từ xa và biểu mẫu cập nhật FOTA (hỗ trợ Single / Fleet OTA, kiểm tra SHA-256, thanh tiến độ thời gian thực):
+| Thông tin thiết bị & Cấu hình Wi-Fi từ xa | Biểu mẫu FOTA & Thanh tiến độ cập nhật |
+|:---:|:---:|
+| <img src="docs/images/dashboard_system_top.png" width="420"> | <img src="docs/images/dashboard_system_ota.png" width="420"> |
+
+### 7.2. Giao diện Web Cục bộ (`index.html` / `src/web_server.cpp` & `src/web_ui_assets.h`)
 Được nén Gzip và nhúng trực tiếp vào bộ nhớ Flash (PROGMEM) của ESP32-C3, cho phép truy cập qua IP nội bộ hoặc Access Point `Universal-Smart-Remote` (mật khẩu mặc định `12345678`) để sử dụng đầy đủ tính năng điều khiển, học lệnh, tạo/xóa Profile và cấu hình Wi-Fi ngay cả khi mất Internet.
 
 ---
@@ -182,13 +205,23 @@ IOT_Smart_Remote/
 ├── docs/
 │   └── images/                 # Hình ảnh phần cứng thực tế và ảnh chụp Node-RED Dashboard
 ├── src/
-│   ├── config.h                # Định nghĩa chân GPIO, hằng số thời gian, thông số mạng & LED
-│   ├── secrets.h.example       # Mẫu cấu hình Wi-Fi, MQTT Broker, tài khoản & CA Certificate
-│   ├── led_indicator.h/.cpp    # Điều khiển LED RGB WS2812 (chỉ báo trạng thái & tiến độ FOTA)
-│   ├── ir_handlers.h           # Kho mã Universal (TV/Quạt/AC), thu/phát IR, AC Auto-Detect, LittleFS
-│   ├── network_ota_dht.h       # Quản lý Wi-Fi/AP Fallback, MQTT TLS, đọc DHT11 & HTTPS FOTA Rollback
-│   ├── web_server.h            # ESPAsyncWebServer & dữ liệu Gzip của Web UI cục bộ
-│   └── main.cpp                # Khởi tạo phần cứng, ISR nút bấm và điều phối các FreeRTOS Task
+│   ├── config.h                  # Định nghĩa chân GPIO, hằng số thời gian, thông số mạng & LED
+│   ├── version.h                 # Khai báo phiên bản firmware (FW_VERSION)
+│   ├── secrets.h.example         # Mẫu cấu hình Wi-Fi, MQTT Broker, tài khoản & CA Certificate
+│   ├── app_state.h/.cpp          # Trạng thái toàn cục hệ thống, hàng đợi FreeRTOS & đồng bộ
+│   ├── app_tasks.h/.cpp          # Điều phối 2 FreeRTOS Task (IR_Ctrl_Task & Sys_Net_Task)
+│   ├── button_manager.h/.cpp     # Xử lý 6 nút bấm vật lý (ngắt ISR + OneButton click/hold)
+│   ├── led_indicator.h/.cpp      # Điều khiển LED RGB WS2812 (trạng thái & tiến độ FOTA Fechner)
+│   ├── ir_database.h/.cpp        # Kho mã Universal tích hợp (11 TV, 9 Quạt, 35 biến thể AC)
+│   ├── ir_ac.h/.cpp              # Bộ giải mã/phát điều hòa Stateful & AC Auto-Detect
+│   ├── ir_controller.h/.cpp      # Lõi thu/phát hồng ngoại (PWM 38kHz, RAW 700 mẫu, IR Scan)
+│   ├── storage_manager.h/.cpp    # Lưu trữ Profiles/Slots trên LittleFS & cấu hình NVS
+│   ├── dht_sensor.h/.cpp         # Đọc cảm biến nhiệt độ & độ ẩm DHT11 định kỳ
+│   ├── network_manager.h/.cpp    # Mạng kép (STA + EMQX MQTT TLS 8883 <-> AP Fallback)
+│   ├── ota_manager.h/.cpp        # Nạp HTTPS FOTA, xác thực SHA-256 & Auto-Rollback 180s
+│   ├── web_ui_assets.h           # Dữ liệu nén Gzip PROGMEM của giao diện Web UI cục bộ
+│   ├── web_server.h/.cpp         # ESPAsyncWebServer phục vụ Web UI cục bộ & API điều khiển
+│   └── main.cpp                  # Điểm khởi động hệ thống, khởi tạo phần cứng & FreeRTOS Tasks
 └── README.md                   # Báo cáo chi tiết dự án
 ```
 
